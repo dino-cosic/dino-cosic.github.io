@@ -2,6 +2,21 @@
 // copy buttons on code blocks, the current-section marker in the table of contents, and diagrams.
 import './chrome.js';
 
+// ---- article: reading progress, painted under the header ----
+const progress = document.querySelector('.bar-progress');
+const prose = document.querySelector('.prose');
+if (progress && prose) {
+  let waiting = false;
+  const update = () => {
+    waiting = false;
+    const box = prose.getBoundingClientRect();
+    const read = (innerHeight * 0.8 - box.top) / box.height;
+    progress.style.setProperty('--p', String(Math.min(1, Math.max(0, scrollY < 8 ? 0 : read))));
+  };
+  addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+}
+
 // ---- listing: search across titles, descriptions and tags ----
 const form = document.querySelector('[data-search-form]');
 if (form) {
@@ -101,7 +116,7 @@ if (diagrams.length) {
       mermaid.initialize({
         startOnLoad: false,
         theme: 'neutral',
-        fontFamily: style.getPropertyValue('--font-display'),
+        fontFamily: style.getPropertyValue('--font'),
       });
       const nodes = diagrams.map((pre) => {
         const figure = document.createElement('div');

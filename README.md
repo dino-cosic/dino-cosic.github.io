@@ -2,7 +2,7 @@
 
 Personal portfolio and technical blog.
 
-The portfolio is plain HTML, CSS and JavaScript, with Three.js (loaded from a CDN) for the hero. The blog is Markdown, turned into static HTML by [Eleventy](https://www.11ty.dev/) at build time. There is no framework, backend, database or CMS.
+The portfolio is plain HTML, CSS and JavaScript, with no client-side libraries. The blog is Markdown, turned into static HTML by [Eleventy](https://www.11ty.dev/) at build time. There is no framework, backend, database or CMS.
 
 ## Commands
 
@@ -31,7 +31,7 @@ src/                     everything the site is built from; nothing outside src/
   blog/posts/*.md        the articles
   sitemap.njk, robots.njk
   css/                   tokens.css, base.css, site.css (all pages) and blog.css (blog pages only)
-  js/                    chrome.js (header, shared), main.js (homepage), blog.js (blog), hero-scene.js, portrait.js
+  js/                    chrome.js (header, shared), main.js (homepage), blog.js (blog), stripe.js, hero-scene.js, portrait.js, flag-demo.js
   assets/                images; article images live in src/assets/blog/<article-slug>/
 lib/                     build helpers: slugs, frontmatter validation, contents list, related articles
 tools/medium-import/     the Medium importer
@@ -42,7 +42,7 @@ eleventy.config.js       build configuration
 
 Notes on the portfolio pages:
 
-- `src/index.njk` holds all homepage content. It uses the same layout, header and footer as the blog, with `bundle: home` to load `main.js` and the hero setup instead of the blog files.
+- `src/index.njk` holds all homepage content. It uses the same layout, header and footer as the blog, with `bundle: home` to load `main.js` and the hero setup instead of the blog files. Its latest three articles are listed automatically.
 - The portrait strokes live in `src/_includes/partials/portrait.html`. Do not edit that file by hand. `tools/build_portrait.py` regenerates it from `data/dino-one-line.png` (Python dependencies are in `tools/requirements.txt`).
 - `data/` is source material (résumé, copy, drawing). It is gitignored and kept only locally.
 - Every page uses `src/_includes/partials/header.njk`. A change to the navigation goes there only.

@@ -1,72 +1,58 @@
-// Reads the inlined portrait strokes from the DOM and prepares the two states the
-// hero moves between: the drawing as made ("resolved") and a ball of yarn ("tangled").
-
+// Turns the traced portrait into one continuous thread: the strokes are put in an order where each
+// starts near the end of the last, and the whole length is wound along a single knotted curve.
 const NUM = /-?\d+(?:\.\d+)?/g;
 
 export function readStrokes(svg) {
-  const [, , w, h] = svg.viewBox.baseVal
-    ? [0, 0, svg.viewBox.baseVal.width, svg.viewBox.baseVal.height]
-    : [0, 0, 640, 838];
-  const strokes = [];
-  for (const path of svg.querySelectorAll('path')) {
+  return [...svg.querySelectorAll('path')].map((path) => {
     const n = path.getAttribute('d').match(NUM).map(Number);
-    const pts = [];
-    for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]);
-    if (pts.length > 1) strokes.push(pts);
-  }
-  return { strokes, width: w, height: h };
+    return Array.from({ length: n.length / 2 }, (_, i) => [n[i * 2], n[i * 2 + 1]]);
+  }).filter((points) => points.length > 1);
 }
 
-// Small seeded PRNG so the tangle is identical on every visit.
-function rng(seed) {
-  let a = seed;
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const gap = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
 
-// Each stroke is shrunk, rotated and dropped somewhere inside an ellipse near the
-// centre of the drawing, so the whole thing reads as one knotted scribble.
-export function buildTangle(strokes, width, height) {
-  const rand = rng(1995);
-  const cx = width * 0.5, cy = height * 0.42;
-  const rx = width * 0.36, ry = height * 0.28;
-
-  return strokes.map((pts) => {
-    let mx = 0, my = 0;
-    for (const [x, y] of pts) { mx += x; my += y; }
-    mx /= pts.length; my /= pts.length;
-
-    const ang = rand() * Math.PI * 2;
-    const rad = Math.sqrt(rand());
-    const tx = cx + Math.cos(ang) * rad * rx;
-    const ty = cy + Math.sin(ang) * rad * ry;
-    const rot = rand() * Math.PI * 2;
-    const scale = 0.4 + rand() * 0.55;
-    const c = Math.cos(rot), s = Math.sin(rot);
-
-    return pts.map(([x, y]) => {
-      const dx = (x - mx) * scale, dy = (y - my) * scale;
-      return [tx + dx * c - dy * s, ty + dx * s + dy * c];
+export function threadOrder(strokes) {
+  const left = [...strokes];
+  // Begin where the shirt meets the stripe, bottom left.
+  left.sort((a, b) => (b[0][1] - b[0][0]) - (a[0][1] - a[0][0]));
+  const order = [left.shift()];
+  while (left.length) {
+    const end = order.at(-1).at(-1);
+    let best = 0, distance = Infinity, flip = false;
+    left.forEach((s, i) => {
+      const head = gap(end, s[0]), tail = gap(end, s.at(-1));
+      if (Math.min(head, tail) < distance) { distance = Math.min(head, tail); best = i; flip = tail < head; }
     });
-  });
+    const [next] = left.splice(best, 1);
+    order.push(flip ? next.reverse() : next);
+  }
+  return order;
 }
 
-// Top-of-drawing strokes resolve first, so the face appears before the shoulders.
-export function resolveOrder(strokes) {
-  const rand = rng(7);
-  const keyed = strokes.map((pts, i) => {
-    let my = 0;
-    for (const p of pts) my += p[1];
-    return { i, y: my / pts.length };
+// One smooth, never-repeating curve, wound like a dropped cable.
+export function knot(u, width, height) {
+  const t = u * Math.PI * 2;
+  return [
+    width * (0.5 + 0.27 * Math.sin(7.3 * t + 0.4) + 0.13 * Math.sin(17.1 * t) + 0.06 * Math.sin(3.1 * t)),
+    height * (0.62 + 0.18 * Math.cos(5.9 * t) + 0.1 * Math.cos(15.7 * t + 1.1) + 0.05 * Math.sin(2.3 * t)),
+  ];
+}
+
+export function buildThread(strokes, width, height) {
+  const order = threadOrder(strokes);
+  const lengths = order.map((s) => s.slice(1).reduce((sum, p, i) => sum + Math.sqrt(gap(p, s[i])), 0));
+  const total = lengths.reduce((a, b) => a + b, 0);
+  let run = 0;
+  return order.map((points, i) => {
+    const from = run / total;
+    let along = 0;
+    const at = [];
+    const tangled = points.map((p, k) => {
+      if (k) along += Math.sqrt(gap(p, points[k - 1]));
+      at.push((run + along) / total);
+      return knot((run + along) / total, width, height);
+    });
+    run += lengths[i];
+    return { points, tangled, from, at };
   });
-  keyed.sort((a, b) => a.y - b.y);
-  const delays = new Array(strokes.length);
-  keyed.forEach((k, rank) => {
-    delays[k.i] = (rank / Math.max(1, keyed.length - 1)) * 1.5 + rand() * 0.25;
-  });
-  return delays;
 }

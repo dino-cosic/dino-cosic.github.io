@@ -22,3 +22,8 @@ data/
 
 # Hallmark design-run artifacts (screenshots, lint records, log)
 .hallmark/
+
+# Working notes and AI design tooling. Kept local; DESIGN.md is the public record of the design.
+PRODUCT.md
+.claude/
+.impeccable/

@@ -4,11 +4,10 @@
 {%- set canonical = canonicalUrl or pageUrl -%}
 {%- set shareImage = (coverImage or site.ogImage) | absUrl -%}
 {%- set shareDescription = ogDescription or metaDescription -%}
-{#- Two bundles share this layout. "blog" (the default) adds the code font, blog.css and blog.js.
+{#- Two bundles share this layout. "blog" (the default) adds blog.css and blog.js.
     "home" loads site.css and main.js only, plus the hero setup in partials/home-head.njk. -#}
 {%- set isHome = bundle == 'home' -%}
-{%- set fontFamilies = "family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400" -%}
-{%- if not isHome %}{% set fontFamilies = "family=JetBrains+Mono:wght@400;600&" + fontFamilies %}{% endif -%}
+{%- set fontFamilies = "family=Figtree:ital,wght@0,400..800;1,400..700&family=JetBrains+Mono:wght@400;600" -%}
 <!doctype html>
 <html lang="{{ site.language }}">
 <head>
@@ -27,7 +26,7 @@
   <meta name="description" content="{{ metaDescription }}">
   <meta name="author" content="{{ site.author.name }}">
   <meta name="robots" content="{{ robots or 'index, follow' }}">
-  <meta name="theme-color" content="#ecede9">
+  <meta name="theme-color" content="#1f2fd0">
   <link rel="canonical" href="{{ canonical }}">
   <link rel="alternate" type="application/atom+xml" title="{{ site.author.name }}, {{ site.blog.title }}" href="{{ site.blog.feedPath }}">
 
@@ -64,6 +63,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{{ fontFamilies }}&display=swap">
   <link rel="stylesheet" href="/css/site.css">
+  {% include "partials/early.njk" %}
   {%- if isHome %}
   {% include "partials/home-head.njk" %}
   {%- else %}
@@ -77,8 +77,6 @@
 
 <body id="top">
   {% include "partials/header.njk" %}
-
-  <div class="thread" aria-hidden="true"><span class="thread-fill"></span></div>
 
   <main id="main"{% if not isHome %} class="blog"{% endif %}>
     {{ content | safe }}
