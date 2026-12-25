@@ -1,5 +1,5 @@
-{#- The article index uses the homepage's "Where I've worked" grammar: one ruled row per article,
-    the title and its date on the left, the summary and its tags on the right. -#}
+{#- The article index: large titles, the newest one largest. The title that is followed
+    moves into place as the heading of its article (see early.njk). -#}
 {%- macro entries(posts, lead=false) -%}
 <section aria-label="Articles">
 <ol class="entry-list" data-entries>

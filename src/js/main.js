@@ -1,4 +1,7 @@
 import './chrome.js';
+import { initFlagDemo } from './flag-demo.js';
+import { initHeroScene } from './hero-scene.js';
+import { initStripe } from './stripe.js';
 
 const root = document.documentElement;
 const CAREER_START = new Date(2019, 2, 1); // March 2019
@@ -12,15 +15,11 @@ const nav = document.getElementById('site-nav');
 // ---- current section in the nav ----
 // Only in-page links take part; "Writing" leads to /blog/ and has no section here.
 const links = [...nav.querySelectorAll('a[href^="#"]')];
-const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-const hero = document.querySelector('.hero');
+const sections = document.querySelectorAll('main > section');
 const spy = new IntersectionObserver((entries) => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
-    if (entry.target === hero) {
-      links.forEach((a) => a.removeAttribute('aria-current'));
-      continue;
-    }
+    // A section without a link, such as the opening, clears the mark.
     links.forEach((a) => {
       if (a.getAttribute('href') === `#${entry.target.id}`) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
@@ -28,7 +27,6 @@ const spy = new IntersectionObserver((entries) => {
   }
 }, { rootMargin: '-45% 0px -50% 0px' });
 sections.forEach((s) => spy.observe(s));
-if (hero) spy.observe(hero);
 
 // ---- contact: copy the address for people without a mail client ----
 const copyBtn = document.querySelector('.copy');
@@ -55,18 +53,14 @@ if (copyBtn && navigator.clipboard) {
   });
 }
 
-// ---- hero: Three.js when available, SVG drawing otherwise ----
-async function startHero() {
-  if (!root.classList.contains('gl')) return;
+// ---- the stripe, the portrait and the flagrm demo ----
+initStripe();
+initFlagDemo(document.querySelector('.demo'));
+// Reduced motion keeps the finished SVG drawing; so does a failure here.
+if (root.classList.contains('threading')) {
   try {
-    const { initHeroScene } = await import('./hero-scene.js');
-    initHeroScene({
-      canvas: document.getElementById('portrait-gl'),
-      svg: document.getElementById('portrait'),
-      still: root.classList.contains('still'),
-    });
-  } catch (err) {
-    root.classList.add('gl-failed');
+    if (!initHeroScene({ canvas: document.getElementById('portrait-thread'), svg: document.getElementById('portrait') })) throw new Error('no canvas');
+  } catch {
+    root.classList.remove('threading');
   }
 }
-startHero();

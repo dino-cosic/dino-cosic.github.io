@@ -1,16 +1,16 @@
 ---
 layout: layouts/base.njk
 ---
-{#- One centred reading column: the head, a single meta line, an optional contents list that
+{#- The title on the blue field, then one centred reading column: an optional contents list that
     starts closed, the text, and the way on to the next article. -#}
 {%- set headings = content | toc -%}
 {%- set near = collections.posts | neighbours(page.url) -%}
 {%- set relatedList = collections.posts | related(page.url, tags) -%}
-<article class="post container">
-  <div class="post-col">
-    <header class="post-head">
+<article class="post">
+  <header class="page-head post-head">
+    <div class="post-col">
       <p class="crumb"><a href="/blog/">All writing</a></p>
-      <h1>{{ title }}</h1>
+      <h1 data-post-title>{{ title }}</h1>
       <p class="post-desc">{{ description }}</p>
       <div class="post-meta">
         <dl class="post-facts">
@@ -31,7 +31,9 @@ layout: layouts/base.njk
       {%- if draft %}
       <p class="draft-flag">Draft. This article is visible in local development only and is left out of the production build.</p>
       {%- endif %}
-    </header>
+    </div>
+  </header>
+  <div class="post-col">
 
     {%- if coverImage %}
     <figure class="post-cover">

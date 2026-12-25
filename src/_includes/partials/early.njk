@@ -1,0 +1,24 @@
+<script>
+    // Only the title that was followed travels between a list and its article. These events fire
+    // before the first render, so this has to be here and not in a module.
+    (() => {
+      let named;
+      const pair = (transition, url) => {
+        if (named) named.style.viewTransitionName = '';
+        named = null;
+        document.documentElement.classList.remove('arriving');
+        if (!transition || !url) return;
+        const { pathname, origin } = new URL(url);
+        if (origin !== location.origin) return;
+        const title = document.querySelector('[data-post-title]');
+        const listed = [...document.querySelectorAll('main h2 > a, main h3 > a')].find((a) => a.pathname === pathname);
+        named = title ? (pathname === '/' || /^\/blog\/(tags\/.*)?$/.test(pathname) ? title : null) : listed?.parentElement;
+        if (named) named.style.viewTransitionName = 'title';
+        return Boolean(named && title);
+      };
+      addEventListener('pageswap', (e) => pair(e.viewTransition, e.activation?.entry?.url));
+      addEventListener('pagereveal', (e) => {
+        if (pair(e.viewTransition, self.navigation?.activation?.from?.url)) document.documentElement.classList.add('arriving');
+      });
+    })();
+  </script>

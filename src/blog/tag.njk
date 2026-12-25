@@ -12,16 +12,18 @@ eleventyComputed:
   robots: "{{ 'index, follow' if tag.indexed else 'noindex, follow' }}"
 ---
 {%- from "partials/entries.njk" import entries, search -%}
-<div class="blog-index container">
-  <header class="blog-head">
-    <div class="section-head">
+<div class="blog-index">
+  <header class="page-head blog-head">
+    <div>
       <p class="crumb"><a href="/blog/">All writing</a></p>
       <h1 id="blog-title">{{ tag.name }}</h1>
       <p class="lead">{{ tag.posts.length }} {{ "article" if tag.posts.length == 1 else "articles" }} with this tag.</p>
     </div>
     {{ search() }}
   </header>
+  <div class="blog-list">
 
   {{ entries(tag.posts) }}
   <p class="search-status" role="status" data-search-status></p>
+  </div>
 </div>

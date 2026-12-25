@@ -1,35 +1,38 @@
 *, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar); scrollbar-color: var(--blue) var(--white); -webkit-text-size-adjust: 100%; }
 html, body { overflow-x: clip; }
-html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: calc(var(--bar-h) + var(--space-lg)); scroll-behavior: smooth; }
-body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.62; font-size: 1.0625rem; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
-::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
-:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
-h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight, 700); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
-h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
-.lead { font-size: var(--text-lead); line-height: 1.45; max-width: 52ch; }
-p { margin: 0; text-wrap: pretty; }
-p:not([class]) { max-width: 65ch; }
-img, video { max-width: 100%; height: auto; display: block; }
+body { margin: 0; background: var(--white); color: var(--navy); font: 400 var(--text-m)/1.6 var(--font); -webkit-font-smoothing: antialiased; caret-color: var(--orange); }
+::selection { background: var(--yellow); color: var(--navy); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, h4 { font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; overflow-wrap: break-word; }
+p, dd, li { text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+img { display: block; max-width: 100%; height: auto; }
 svg { display: block; }
+button, input { font: inherit; }
 [hidden] { display: none !important; }
-button, input, select, textarea { font: inherit; }
-.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }
-.num, .figure, td.num { font-variant-numeric: tabular-nums; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-slot] { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--color-paper-2, var(--color-paper)), var(--color-paper-3, var(--color-paper))); }
-[data-slot] > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
-[data-slot]:has(> img) > :not(img):not([data-keep]) { display: none !important; }
-/* Wide screens (external 4K, large scaled displays): let the column and the type grow with the
-   viewport instead of leaving a 1440px strip in the middle. */
-@media (min-width: 1800px) { :root { --container: min(82vw, 2000px); --gutter: clamp(64px, 3.5vw, 112px); } }
-@media (min-width: 2200px) { html { font-size: 112.5%; } }
-@media (min-width: 3000px) { html { font-size: 131.25%; } }
-@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
-@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
-@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
-ul, ol { margin: 0; padding: 0; list-style: none; }
-dl, dd, figure { margin: 0; }
-a:hover { color: var(--color-accent); }
-.skip { position: fixed; left: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); font-family: var(--font-display); text-decoration: none; }
-.skip:focus-visible { top: var(--space-md); }
+.skip { position: fixed; left: 16px; top: -100px; z-index: 50; padding: 12px 18px; background: var(--yellow); color: var(--navy); font-weight: 700; }
+.skip:focus-visible { top: 14px; }
+@media (min-width: 2200px) { html { font-size: 118%; } }
+@media (min-width: 3000px) { html { font-size: 140%; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+/* The title that was followed travels between a list and its article; base.njk names it. */
+@view-transition { navigation: auto; }
+::view-transition-group(title) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+/* The page arrives whole underneath, and the old one clears off it quickly, so they never blend. */
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; animation: clear 0.11s ease-out both; }
+@keyframes clear { to { opacity: 0; } }
+::view-transition-old(title) { animation-duration: 0.07s; }
+::view-transition-new(title) { animation-duration: 0.1s; animation-delay: 0.04s; }
+::view-transition-old(title):only-child, ::view-transition-new(title):only-child { animation-duration: 0.11s; animation-delay: 0s; }
+/* The intro waits for the title to land, so the two never cross. */
+.arriving :is(.crumb, .post-desc, .post-meta) { animation: arrive 0.22s 0.24s ease-out both; }
+@keyframes arrive { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

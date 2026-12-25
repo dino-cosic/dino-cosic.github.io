@@ -122,7 +122,8 @@ test('the homepage is built from the shared layout and site data', () => {
   assert.match(html, new RegExp(`<meta property="og:url" content="${SITE_URL}/">`));
   assert.ok(!html.includes('dino-cosic.github.io'), 'no hardcoded production URL');
   assert.match(html, /<meta name="google-site-verification"/);
-  assert.match(html, /<script type="importmap">/);
+  assert.ok(!html.includes('importmap') && !html.includes('three@'), 'the hero needs no third-party script');
+  assert.match(html, /<h2 id="latest-title">Latest writing<\/h2>/);
   assert.match(html, /<script type="module" src="\/js\/main\.js"><\/script>/);
   assert.ok(!html.includes('/css/blog.css') && !html.includes('/js/blog.js'), 'no blog bundle on the homepage');
   assert.equal((html.match(/<path d="M/g) ?? []).length > 100, true, 'the portrait strokes are inlined');

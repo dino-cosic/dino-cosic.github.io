@@ -5,9 +5,9 @@ title: Writing
 eleventyExcludeFromCollections: true
 ---
 {%- from "partials/entries.njk" import entries, search -%}
-<div class="blog-index container">
-  <header class="blog-head">
-    <div class="section-head">
+<div class="blog-index">
+  <header class="page-head blog-head">
+    <div>
       <h1 id="blog-title">Writing</h1>
       <p class="lead">{{ site.blog.description }}</p>
     </div>
@@ -15,6 +15,7 @@ eleventyExcludeFromCollections: true
     {{ search() }}
     {%- endif %}
   </header>
+  <div class="blog-list">
 
   {%- if collections.posts.length %}
   {{ entries(collections.posts, true) }}
@@ -22,4 +23,5 @@ eleventyExcludeFromCollections: true
   {%- else %}
   <p class="blog-empty lead">Nothing is published here yet. My earlier articles are on <a href="{{ site.mediumProfile }}" rel="noopener">Medium</a>.</p>
   {%- endif %}
+  </div>
 </div>
